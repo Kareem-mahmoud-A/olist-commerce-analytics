@@ -20,11 +20,17 @@ export default function Customers({ data, customers }) {
     const hi = Math.max(monthIndex(meta, from), monthIndex(meta, to));
     const stateIdx = states.map((code) => meta.states.indexOf(code)).filter((i) => i >= 0);
     const people = countCustomers(index, { fromIdx: lo, toIdx: hi, states: stateIdx });
+    // Month-1 retention is pooled, not an average of cohort rates: a mean over
+    // cohorts lets a one-person cohort at 100% outweigh a 6,000-person cohort at 0.4%.
     const monthOne = customers.cohorts.filter((row) => row[1] === 1);
-    const retention = monthOne.length
-      ? monthOne.reduce((sum, row) => sum + row[3], 0) / monthOne.length : null;
+    const returned = monthOne.reduce((sum, row) => sum + row[2], 0);
+    const eligible = monthOne.reduce((sum, row) => sum + row[4], 0);
+    const retention = eligible ? (100 * returned) / eligible : null;
     const cohorts = new Map();
-    for (const [cohortIdx, monthIdx, count, pct] of customers.cohorts) {
+    for (const [cohortIdx, monthIdx, count, pct, size] of customers.cohorts) {
+      // Cohorts under 100 people are left out of the heatmap: a handful of
+      // customers would swing their cells between 0% and 100%.
+      if (size < 100) continue;
       if (!cohorts.has(cohortIdx)) cohorts.set(cohortIdx, []);
       cohorts.get(cohortIdx).push([monthIdx, count, pct]);
     }
@@ -57,7 +63,7 @@ export default function Customers({ data, customers }) {
       <div className="kpi-grid">
         <KpiCard label="Customers" value={number(view.people)} hint="Distinct people in the selected period and states" />
         <KpiCard label="Repeat customers" value={percent(view.repeatRate)} hint="Share with more than one order, whole extract" />
-        <KpiCard label="Month-1 retention" value={percent(view.retention)} hint="Average share of a cohort that buys again the next month" />
+        <KpiCard label="Month-1 retention" value={percent(view.retention, 2)} hint="Share who buy again the month after their first purchase, pooled over cohorts" />
         <KpiCard label="Champions" value={number(view.champions)} hint="Four or more orders and recent activity" />
       </div>
 
@@ -80,8 +86,10 @@ export default function Customers({ data, customers }) {
       <section className="section">
         <h2 className="section-title">Cohort retention</h2>
         <p className="section-note">
-          Each row is the month a customer first bought. Columns count months forward; month 0 is 100%
-          by definition. Lighter cells are weaker retention.
+          Each row is the month a customer first bought; columns count months forward. Cells are the share of
+          that cohort buying in that month, in percent: 100 means the whole cohort in its first month, 0.4 means
+          four in a thousand a month later. Cohorts under 100 customers are omitted, and the KPI above is these
+          cells pooled, not their average. Lighter cells are weaker retention.
         </p>
         <div className="chart-card">
           <div className="heatmap">

@@ -28,13 +28,17 @@ if segments.empty:
 
 segments = segments.assign(share_pct=100 * segments["customers"] / segments["customers"].sum())
 cohorts = ui.guard(data.cohorts)
-month_one = cohorts[cohorts["month_index"] == 1]["retention_pct"].mean() if not cohorts.empty else None
+# Pooled, not the mean of cohort rates: a one-person cohort at 100% would
+# outweigh a 6,000-person cohort at 0.4%.
+_month_one = cohorts[cohorts["month_index"] == 1] if not cohorts.empty else cohorts
+month_one = (100 * _month_one["customers"].sum() / _month_one["cohort_size"].sum()
+             if not _month_one.empty else None)
 
 ui.kpi_cards([
     ("Customers", ui.number(segments["customers"].sum()), "People with at least one revenue order"),
     ("Repeat customers", ui.percent(100 * segments.loc[segments["avg_frequency"] > 1, "customers"].sum()
                                     / segments["customers"].sum()), "Share with more than one order"),
-    ("Month-1 retention", ui.percent(month_one), "Average of cohorts that buy again the next month"),
+    ("Month-1 retention", ui.percent(month_one), "Pooled share who buy again the month after their first purchase"),
     ("Champions", ui.number(segments.loc[segments["segment"] == "Champions", "customers"].sum()),
      "Four or more orders and recent activity"),
 ])
@@ -78,18 +82,20 @@ st.dataframe(
 )
 
 ui.section("Cohort retention",
-           "Each row is the month a customer first bought; columns count months forward. "
-           "Month 0 is always 100% by definition.")
+           "Each row is the month a customer first bought; columns count months forward. Cells are the "
+           "share of that cohort buying in that month, in percent: 100 means the whole cohort in its first "
+           "month, 0.4 means four in a thousand a month later. Cohorts under 100 customers are omitted.")
 if cohorts.empty:
     st.info("No cohort data for this warehouse.")
     st.stop()
 
-pivot = cohorts.pivot_table(index="cohort_month", columns="month_index", values="retention_pct")
+big = cohorts[cohorts["cohort_size"] >= 100]
+pivot = big.pivot_table(index="cohort_month", columns="month_index", values="retention_pct")
 pivot = pivot.loc[:, [c for c in pivot.columns if c <= 12]]
 fig = px.imshow(pivot, text_auto=".1f", aspect="auto",
                 color_continuous_scale=[[0, "#131820"], [1, ui.ACCENT]])
 fig.update_traces(textfont=dict(size=9, color=ui.MUTED_2))
-fig.update_coloraxes(cmin=0, cmax=25)
+fig.update_coloraxes(cmin=0, cmax=3)
 fig.update_layout(xaxis_title="Months since first purchase", yaxis_title=None,
                   coloraxis_showscale=False,
                   yaxis=dict(type="category", gridcolor="rgba(0,0,0,0)"),
