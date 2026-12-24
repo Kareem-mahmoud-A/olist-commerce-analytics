@@ -29,6 +29,20 @@ def main() -> None:
                100.0 * sum(freight_revenue) / nullif(sum(merchandise_revenue), 0) as freight_pct
         from marts.mart_kpi_monthly where {WINDOW}
     """)
+    # Review and late rate are pooled over orders, not averaged over months:
+    # a mean of monthly rates lets a quiet month weigh the same as a peak month.
+    pooled = one(f"""
+        select avg(review_score) as review,
+               100.0 * count(*) filter (where is_late)
+                     / nullif(count(*) filter (where is_delivered), 0) as late_rate
+        from marts.fct_orders
+        where is_revenue_order and {WINDOW_ORDERS}
+    """)
+    all_orders = headline["orders"]
+    headline["orders"] = headline["revenue_orders"]
+    headline["review"] = pooled["review"]
+    headline["late_rate"] = pooled["late_rate"]
+
     customers = one(f"""
         select count(distinct customer_unique_id) as customers,
                count(*) as orders
@@ -67,8 +81,10 @@ def main() -> None:
                avg(avg_installments) as installments
         from marts.mart_payment_mix group by payment_type order by value desc
     """)
+    # Pooled across cohorts: an average of cohort rates would let a one-person
+    # cohort at 100% outweigh a 6,000-person cohort at 0.4%.
     cohort = one("""
-        select avg(retention_pct) as month_1_retention
+        select 100.0 * sum(customers) / nullif(sum(cohort_size), 0) as month_1_retention
         from marts.mart_cohort_retention where month_index = 1
     """)
 
@@ -83,6 +99,7 @@ def main() -> None:
     numbers = {
         "window": "2017-01 to 2018-08 (complete months)",
         "orders": int(headline["orders"]),
+        "all_orders": int(all_orders),
         "revenue_orders": headline["revenue_orders"],
         "gmv": headline["gmv"],
         "merchandise_revenue": headline["merchandise"],
@@ -178,7 +195,7 @@ def main() -> None:
                      f"{r['avg_frequency']:.2f} | {r['avg_recency']:.0f} |")
     lines += [
         "",
-        f"- Month-1 retention across cohorts: **{pct(numbers['month_1_retention_pct'])}**.",
+        f"- Month-1 retention across cohorts: **{numbers['month_1_retention_pct']:.2f}%**, pooled over cohorts.",
         f"- The repeat rate is {pct(numbers['repeat_rate_pct'])}: this is a marketplace that mostly sells once to each person.",
         "",
         "## Payments",
@@ -202,7 +219,7 @@ def main() -> None:
         "3. **Do not build a loyalty programme on frequency.** With a repeat rate of "
         f"{pct(numbers['repeat_rate_pct'])}, the first purchase is the product. Retention work belongs "
         "in the first 30 days, where month-1 retention is "
-        f"{pct(numbers['month_1_retention_pct'])}.",
+        f"{numbers['month_1_retention_pct']:.2f}%.",
         "4. **Category attention should follow revenue and review together.** The largest categories are "
         f"{categories[0]['category']} and {categories[1]['category']}; check their review scores before "
         "scaling them further.",

@@ -1,17 +1,18 @@
 {
   "window": "2017-01 to 2018-08 (complete months)",
-  "orders": 99092,
+  "orders": 97910,
+  "all_orders": 99092,
   "revenue_orders": 97910.0,
   "gmv": 15683706.74,
   "merchandise_revenue": 13449529.68,
   "freight_revenue": 2234177.06,
   "avg_order_value": 160.18493248902053,
-  "avg_review_score": 4.1304,
-  "late_rate_pct": 5.887,
+  "avg_review_score": 4.119323941331016,
+  "late_rate_pct": 6.788769580990198,
   "freight_pct_of_merchandise": 16.611562732355708,
   "distinct_customers": 94707,
   "repeat_rate_pct": 3.0403200336877565,
-  "month_1_retention_pct": 5.2004761904761905,
+  "month_1_retention_pct": 0.45301907115250584,
   "peak_month": "2017-11-01",
   "peak_month_gmv": 1172191.68,
   "first_month": "2017-01-01",
@@ -108,21 +109,21 @@
     {
       "segment": "New",
       "customers": 36756,
-      "monetary": 6059112.56,
+      "monetary": 6059329.28,
       "avg_frequency": 1.0,
       "avg_recency": 95.47450756339101
     },
     {
       "segment": "Hibernating",
       "customers": 36959,
-      "monetary": 6011334.59,
+      "monetary": 6011263.67,
       "avg_frequency": 1.0,
       "avg_recency": 400.7347871966233
     },
     {
       "segment": "Needs attention",
       "customers": 18963,
-      "monetary": 2940258.26,
+      "monetary": 2940112.46,
       "avg_frequency": 1.030374940673944,
       "avg_recency": 225.1782945736434
     },

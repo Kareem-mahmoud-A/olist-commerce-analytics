@@ -8,12 +8,12 @@ volume, service and retention. A margin analysis needs a cost feed that does not
 
 ## Headline
 
-- GMV (merchandise plus freight): **R$ 15,683,706.74** across 99,092 orders
+- GMV (merchandise plus freight): **R$ 15,683,706.74** across 97,910 orders
 - Merchandise revenue R$ 13,449,529.68; freight R$ 2,234,177.06 (16.6% of merchandise)
 - Average order value: **R$ 160.18**
 - Distinct customers: **94,707**; repeat-purchase rate 3.0%
-- Average review score: **4.13** of 5
-- Late deliveries: **5.9%** of delivered orders
+- Average review score: **4.12** of 5
+- Late deliveries: **6.8%** of delivered orders
 
 ## Growth
 
@@ -60,15 +60,15 @@ The five largest categories carry **39.8%** of revenue.
 
 | Segment | Customers | Revenue | Average orders | Average days since last purchase |
 | --- | ---: | ---: | ---: | ---: |
-| New | 36,756 | R$ 6,059,112.56 | 1.00 | 95 |
-| Hibernating | 36,959 | R$ 6,011,334.59 | 1.00 | 401 |
-| Needs attention | 18,963 | R$ 2,940,258.26 | 1.03 | 225 |
+| New | 36,756 | R$ 6,059,329.28 | 1.00 | 95 |
+| Hibernating | 36,959 | R$ 6,011,263.67 | 1.00 | 401 |
+| Needs attention | 18,963 | R$ 2,940,112.46 | 1.03 | 225 |
 | Potential loyalist | 1,111 | R$ 328,778.29 | 2.00 | 94 |
 | At risk | 1,037 | R$ 308,154.13 | 2.08 | 388 |
 | Loyal | 130 | R$ 59,011.97 | 3.13 | 130 |
 | Champions | 34 | R$ 28,877.23 | 4.94 | 88 |
 
-- Month-1 retention across cohorts: **5.2%**.
+- Month-1 retention across cohorts: **0.45%**, pooled over cohorts.
 - The repeat rate is 3.0%: this is a marketplace that mostly sells once to each person.
 
 ## Payments
@@ -82,9 +82,9 @@ The five largest categories carry **39.8%** of revenue.
 
 ## What the numbers support
 
-1. **Protect the delivery promise before buying traffic.** Late delivery is associated with a 1.93-point drop in review score, and 5.9% of delivered orders arrive late. Fixing the worst states moves the score more than any campaign.
+1. **Protect the delivery promise before buying traffic.** Late delivery is associated with a 1.93-point drop in review score, and 6.8% of delivered orders arrive late. Fixing the worst states moves the score more than any campaign.
 2. **Treat the top three states as the core business.** They carry 62.5% of revenue; the rest of the country is a long tail that needs a different cost model, not the same one.
-3. **Do not build a loyalty programme on frequency.** With a repeat rate of 3.0%, the first purchase is the product. Retention work belongs in the first 30 days, where month-1 retention is 5.2%.
+3. **Do not build a loyalty programme on frequency.** With a repeat rate of 3.0%, the first purchase is the product. Retention work belongs in the first 30 days, where month-1 retention is 0.45%.
 4. **Category attention should follow revenue and review together.** The largest categories are health_beauty and watches_gifts; check their review scores before scaling them further.
 
 ## Limits of this analysis
