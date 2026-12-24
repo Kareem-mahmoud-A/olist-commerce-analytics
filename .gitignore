@@ -1,0 +1,19 @@
+# data: raw files are downloaded, never committed
+data/raw/
+data/interim/
+# local postgres cluster (pgserver)
+.pgdata/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# dbt
+warehouse/target/
+warehouse/dbt_packages/
+warehouse/logs/
+warehouse/profiles.yml
+# env
+.env
+# streamlit
+.streamlit/secrets.toml

@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order with item, payment, review and delivery facts attached.
+      is_revenue_order excludes canceled and unavailable orders and is the
+      revenue definition used by every mart.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_unique_id
+        tests: [not_null]
+      - name: item_value
+        tests: [not_null]
+      - name: payment_value
+        tests: [not_null]
+
+  - name: fct_order_items
+    description: One row per order line.
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: product_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+
+  - name: dim_customers
+    description: One row per person (customer_unique_id), not per order.
+    columns:
+      - name: customer_unique_id
+        tests: [unique, not_null]
+      - name: order_count
+        tests: [not_null]
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: category
+        tests: [not_null]
+
+  - name: dim_sellers
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+
+  - name: dim_dates
+    columns:
+      - name: date_day
+        tests: [unique, not_null]

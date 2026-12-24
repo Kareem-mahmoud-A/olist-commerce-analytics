@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Unmodified CSV landing tables loaded by ingest/load_raw.py. Every column is
+      TEXT and no cleaning happens here; typing and de-duplication are done in the
+      staging models where they are tested.
+    schema: raw
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: customers
+      - name: sellers
+      - name: products
+      - name: geolocation
+      - name: category_translation
+      - name: load_audit

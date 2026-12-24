@@ -1,0 +1,14 @@
+# Render blueprint for the API. The dashboard lives on Streamlit Community Cloud
+# and the database on Neon; see deploy/README.md.
+services:
+  - type: web
+    name: olist-analytics-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.10.12"

@@ -1,0 +1,19 @@
+select
+    order_id,
+    order_item_id,
+    product_id,
+    seller_id,
+    category_name,
+    seller_state,
+    customer_state,
+    order_status,
+    is_revenue_order,
+    is_delivered,
+    is_late,
+    price,
+    freight_value,
+    purchase_date,
+    purchase_month,
+    delivery_days,
+    review_score
+from {{ ref('int_order_items_enriched') }}

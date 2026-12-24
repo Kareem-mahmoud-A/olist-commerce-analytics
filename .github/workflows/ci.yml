@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: olist
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/olist
+      DBT_HOST: localhost
+      DBT_PORT: "5432"
+      DBT_USER: postgres
+      DBT_PASSWORD: postgres
+      DBT_DBNAME: olist
+      DBT_SCHEMA: olist
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download data (checksums verified)
+        run: python ingest/download.py --out data/raw
+
+      - name: Load raw schema
+        run: python ingest/load_raw.py --raw-dir data/raw
+
+      - name: Build and test the warehouse
+        run: dbt build --project-dir warehouse --profiles-dir warehouse
+
+      - name: Test the API and the dashboard
+        run: python -m pytest api/tests tests -q

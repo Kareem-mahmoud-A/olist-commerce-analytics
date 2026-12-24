@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: mart_kpi_monthly
+    description: Monthly business KPIs. is_complete_month marks full calendar months inside the data.
+    columns:
+      - name: month_start
+        tests: [unique, not_null]
+      - name: gmv
+        tests: [not_null]
+
+  - name: mart_rfm
+    description: RFM scores and segments per customer, recency measured from the last purchase date in the data.
+    columns:
+      - name: customer_unique_id
+        tests: [unique, not_null]
+      - name: segment
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Champions', 'Loyal', 'New', 'Potential loyalist', 'At risk', 'Hibernating', 'Needs attention']
+
+  - name: mart_cohort_retention
+    description: Cohort by first purchase month, with retention per month index.
+    columns:
+      - name: cohort_month
+        tests: [not_null]
+      - name: month_index
+        tests: [not_null]
+
+  - name: mart_product_performance
+    columns:
+      - name: category
+        tests: [unique, not_null]
+
+  - name: mart_seller_performance
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+
+  - name: mart_delivery_performance
+    columns:
+      - name: customer_state
+        tests: [unique, not_null]
+
+  - name: mart_revenue_by_state
+    columns:
+      - name: customer_state
+        tests: [unique, not_null]
+
+  - name: mart_payment_mix
+    columns:
+      - name: month_start
+        tests: [not_null]
+      - name: payment_type
+        tests: [not_null]
+
+  - name: mart_state_monthly
+    description: Month by customer state, for filtered views.
+    columns:
+      - name: customer_state
+        tests: [not_null]
+      - name: month_start
+        tests: [not_null]
+
+  - name: mart_category_monthly
+    description: Month by product category, for filtered views.
+    columns:
+      - name: category
+        tests: [not_null]
+      - name: month_start
+        tests: [not_null]
