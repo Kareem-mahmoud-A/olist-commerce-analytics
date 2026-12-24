@@ -1,13 +1,40 @@
 import React, { useEffect, useState } from "react";
-import Overview from "./pages/Overview.jsx";
 
-const PAGES = [{ id: "overview", label: "Overview", component: Overview }];
+import Overview from "./pages/Overview.jsx";
+import Customers from "./pages/Customers.jsx";
+import Delivery from "./pages/Delivery.jsx";
+import Products from "./pages/Products.jsx";
+import Geography from "./pages/Geography.jsx";
+
+const PAGES = [
+  { id: "overview", label: "Overview", component: Overview },
+  { id: "customers", label: "Customers", component: Customers },
+  { id: "delivery", label: "Delivery & payments", component: Delivery },
+  { id: "products", label: "Products", component: Products },
+  { id: "geography", label: "Geography", component: Geography },
+];
+
+const DATA_FILES = ["overview", "customers", "delivery", "products", "geography"];
 
 export default function App() {
-  const [pageId, setPageId] = useState(PAGES[0].id);
-  const [data, setData] = useState(null);
+  const readHash = () => {
+    const id = window.location.hash.replace(/^#\/?/, "");
+    return PAGES.some((item) => item.id === id) ? id : PAGES[0].id;
+  };
+  const [pageId, setPageId] = useState(readHash);
+  const [store, setStore] = useState(null);
   const [error, setError] = useState(null);
-  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light");
+
+  useEffect(() => {
+    const onHash = () => setPageId(readHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    if (readHash() !== pageId) window.history.replaceState(null, "", `#/${pageId}`);
+  }, [pageId]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -15,31 +42,34 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    let alive = true;
-    fetch(`${import.meta.env.BASE_URL}data/overview.json`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`data request failed (${response.status})`);
+    const base = import.meta.env.BASE_URL;
+    Promise.all(DATA_FILES.map((name) =>
+      fetch(`${base}data/${name}.json`).then((response) => {
+        if (!response.ok) throw new Error(`${name}.json (${response.status})`);
         return response.json();
       })
-      .then((payload) => alive && setData(payload))
-      .catch((err) => alive && setError(err.message));
-    return () => { alive = false; };
+    ))
+      .then(([overview, customers, delivery, products, geography]) =>
+        setStore({ overview, customers, delivery, products, geography }))
+      .catch((err) => setError(err.message));
   }, []);
 
-  const Page = PAGES.find((page) => page.id === pageId)?.component;
+  const page = PAGES.find((item) => item.id === pageId);
+  const Component = page.component;
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">Olist analytics</div>
-          <div className="brand-sub">Commerce</div>
+          <div className="brand-sub">Commerce intelligence</div>
         </div>
+        <div className="nav-eyebrow">Sections</div>
         <nav className="nav">
-          {PAGES.map((page) => (
-            <button key={page.id} onClick={() => setPageId(page.id)}
-                    aria-current={page.id === pageId ? "page" : undefined}>
-              {page.label}
+          {PAGES.map((item) => (
+            <button key={item.id} onClick={() => setPageId(item.id)}
+                    aria-current={item.id === pageId ? "page" : undefined}>
+              {item.label}
             </button>
           ))}
         </nav>
@@ -48,6 +78,9 @@ export default function App() {
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
         </div>
+        <div className="sidebar-note">
+          Olist public dataset<br />Sep 2016 to Oct 2018<br />dbt · Postgres · React
+        </div>
       </aside>
 
       {error ? (
@@ -55,13 +88,13 @@ export default function App() {
           <div className="topbar"><div><h1>Data unavailable</h1></div></div>
           <div className="empty">Could not load the exported data: {error}. Run <code>make export</code>.</div>
         </main>
-      ) : !data ? (
+      ) : !store ? (
         <main className="main">
-          <div className="topbar"><div><h1>Loading…</h1></div></div>
-          <div className="empty">Loading the exported warehouse data…</div>
+          <div className="topbar"><div><h1>Loading</h1></div></div>
+          <div className="empty">Loading the exported warehouse data.</div>
         </main>
       ) : (
-        <Page data={data} />
+        <Component data={store.overview} {...store} />
       )}
     </div>
   );

@@ -11,7 +11,7 @@ export const axisX = {
   tick: TICK,
   tickMargin: 10,
   height: X_AXIS_HEIGHT,
-  axisLine: { stroke: "var(--border)" },
+  axisLine: false,
   tickLine: false,
   interval: "preserveStartEnd",
 };
@@ -19,7 +19,7 @@ export const axisX = {
 export const axisY = {
   tick: TICK,
   tickMargin: 8,
-  width: 56,
+  width: 52,
   axisLine: false,
   tickLine: false,
 };
@@ -27,13 +27,15 @@ export const axisY = {
 export const gridProps = { stroke: "var(--grid)", vertical: false };
 
 export default function ChartFrame({ title, note, height = 260, children, aside }) {
+  const auto = height === "auto";
   return (
     <section className="chart-card">
       <div className="chart-head">
         <h3 className="chart-title">{title}</h3>
         {note ? <p className="chart-note">{note}</p> : null}
       </div>
-      <div className="chart-body" style={{ height }}>
+      <div className={auto ? "chart-body chart-body-auto" : "chart-body"}
+           style={auto ? undefined : { height }}>
         {children}
       </div>
       {aside ? <div className="chart-note" style={{ marginTop: 8 }}>{aside}</div> : null}

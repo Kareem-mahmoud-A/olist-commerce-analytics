@@ -17,6 +17,12 @@ WINDOW_START = "2017-01-01"
 WINDOW_END = "2018-08-01"
 
 
+def write(name: str, payload: dict) -> None:
+    path = OUT / name
+    path.write_text(json.dumps(payload, separators=(",", ":")))
+    print(f"wrote {path} ({path.stat().st_size / 1e3:.0f} kB)")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -95,6 +101,94 @@ def main() -> None:
     print(f"wrote {path} ({path.stat().st_size / 1e6:.2f} MB) — "
           f"{len(payload['stateMonthly'])} state-months, {len(payload['categoryMonthly'])} category-months, "
           f"{len(payload['customers'])} customers")
+
+    repeat = rows("select count(*) as customers, count(*) filter (where frequency > 1) as repeat from marts.mart_rfm")[0]
+    write("customers.json", {
+        "repeat": {"customers": int(repeat["customers"]), "repeatCustomers": int(repeat["repeat"])},
+        "segments": [
+            {"segment": r["segment"], "customers": int(r["customers"]), "monetary": r["monetary"],
+             "avgRecency": r["avg_recency"], "avgFrequency": r["avg_frequency"]}
+            for r in rows("""
+                select segment, count(*) as customers, sum(monetary) as monetary,
+                       avg(recency_days) as avg_recency, avg(frequency) as avg_frequency
+                from marts.mart_rfm group by segment order by monetary desc
+            """)
+        ],
+        "cohorts": [
+            [month_idx[r["cohort_month"]], int(r["month_index"]), int(r["customers"]),
+             r["retention_pct"], int(r["cohort_size"])]
+            for r in rows("""
+                select cohort_month, month_index, customers, retention_pct, cohort_size
+                from marts.mart_cohort_retention order by cohort_month, month_index
+            """)
+        ],
+    })
+
+    write("delivery.json", {
+        "states": [
+            {"state": r["customer_state"], "delivered": int(r["delivered_orders"]),
+             "avgDays": r["avg_delivery_days"], "promisedDays": r["avg_promised_days"],
+             "p90Days": r["p90_delivery_days"], "lateRate": r["late_rate_pct"],
+             "daysLate": r["avg_days_late_when_late"], "reviewLate": r["avg_review_when_late"],
+             "reviewOnTime": r["avg_review_when_on_time"]}
+            for r in rows("""
+                select customer_state, delivered_orders, avg_delivery_days, avg_promised_days,
+                       p90_delivery_days, late_rate_pct, avg_days_late_when_late,
+                       avg_review_when_late, avg_review_when_on_time
+                from marts.mart_delivery_performance order by delivered_orders desc
+            """)
+        ],
+        "payments": [
+            {"type": r["payment_type"], "orders": int(r["orders"]), "value": r["value"],
+             "installments": r["installments"]}
+            for r in rows("""
+                select payment_type, sum(orders) as orders, sum(payment_value) as value,
+                       avg(avg_installments) as installments
+                from marts.mart_payment_mix group by payment_type order by value desc
+            """)
+        ],
+    })
+
+    write("products.json", {
+        "categories": [
+            {"category": r["category"], "products": int(r["products"]), "orders": int(r["orders"]),
+             "units": int(r["units"]), "revenue": r["revenue"], "avgPrice": r["avg_item_price"],
+             "review": r["avg_review_score"], "lateRate": r["late_rate_pct"],
+             "share": r["revenue_share_pct"], "rank": int(r["revenue_rank"])}
+            for r in rows("""
+                select category, products, orders, units, revenue, avg_item_price, avg_review_score,
+                       late_rate_pct, revenue_share_pct, revenue_rank
+                from marts.mart_product_performance order by revenue desc
+            """)
+        ],
+        "topProducts": [
+            {"product": r["product_id"], "category": r["category"], "units": int(r["units"]),
+             "revenue": r["revenue"], "avgPrice": r["avg_price"], "review": r["avg_review"]}
+            for r in rows("""
+                select i.product_id, max(i.category_name) as category, count(*) as units,
+                       sum(i.price) as revenue, avg(i.price) as avg_price,
+                       avg(i.review_score) as avg_review
+                from marts.fct_order_items i
+                where i.is_revenue_order
+                group by i.product_id
+                order by sum(i.price) desc
+                limit 20
+            """)
+        ],
+    })
+
+    write("geography.json", {
+        "states": [
+            {"state": r["customer_state"], "orders": int(r["orders"]), "customers": int(r["customers"]),
+             "revenue": r["revenue"], "aov": r["avg_order_value"], "lateRate": r["late_rate_pct"],
+             "share": r["revenue_share_pct"], "lat": r["lat"], "lng": r["lng"]}
+            for r in rows("""
+                select customer_state, orders, customers, revenue, avg_order_value, late_rate_pct,
+                       revenue_share_pct, lat, lng
+                from marts.mart_revenue_by_state order by revenue desc
+            """)
+        ],
+    })
 
 
 if __name__ == "__main__":

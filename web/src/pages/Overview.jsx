@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
@@ -17,7 +17,7 @@ import {
 const tooltipStyle = {
   background: "var(--surface-2)",
   border: "1px solid var(--border)",
-  borderRadius: 8,
+  borderRadius: 4,
   color: "var(--text)",
   fontSize: 12,
 };
@@ -49,7 +49,7 @@ export default function Overview({ data }) {
     const categoryIdx = categories.map((name) => meta.categories.indexOf(name)).filter((i) => i >= 0);
     const categoriesAgg = aggregateCategories(categoryMonthly, { fromIdx: lo, toIdx: hi, categories: categoryIdx });
 
-    const monthly = [...current.byMonth.values()]
+    const ordered = [...current.byMonth.values()]
       .sort((a, b) => a.m - b.m)
       .map((row) => ({
         month: meta.months[row.m],
@@ -58,6 +58,10 @@ export default function Overview({ data }) {
         orders: row.orders,
         customers: people.perMonth.get(row.m) || 0,
       }));
+    const monthly = ordered.map((row, i) => {
+      const window = ordered.slice(Math.max(0, i - 2), i + 1);
+      return { ...row, ordersAvg: window.reduce((total, item) => total + item.orders, 0) / window.length };
+    });
 
     const byState = [...current.byState.values()]
       .map((row) => ({ state: meta.states[row.s], gmv: row.gmv, orders: row.orders }))
@@ -137,8 +141,8 @@ export default function Overview({ data }) {
             <AreaChart data={monthly} margin={CHART_MARGIN}>
               <defs>
                 <linearGradient id="gmvFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.1} />
+                  <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid {...gridProps} />
@@ -146,7 +150,7 @@ export default function Overview({ data }) {
               <YAxis {...axisY} tickFormatter={compactMoney} />
               <Tooltip contentStyle={tooltipStyle} formatter={(value) => [money(value), "GMV"]}
                        labelFormatter={(label, payload) => payload?.[0]?.payload?.month || label} />
-              <Area type="monotone" dataKey="gmv" stroke="var(--accent)" strokeWidth={2}
+              <Area isAnimationActive={false} type="monotone" dataKey="gmv" stroke="var(--accent)" strokeWidth={2}
                     fill="url(#gmvFill)" />
             </AreaChart>
           </ResponsiveContainer>
@@ -159,36 +163,37 @@ export default function Overview({ data }) {
               <XAxis type="number" {...axisX} tickFormatter={compactMoney} />
               <YAxis type="category" dataKey="state" {...axisY} width={44} />
               <Tooltip contentStyle={tooltipStyle} formatter={(value) => [money(value), "GMV"]} />
-              <Bar dataKey="gmv" fill="var(--accent)" radius={[0, 4, 4, 0]} barSize={14} />
+              <Bar isAnimationActive={false} dataKey="gmv" fill="var(--accent)" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
         </ChartFrame>
       </div>
 
       <div className="grid-2b">
-        <ChartFrame title="Demand" note="Orders placed and distinct customers buying, per month." height={280}>
+        <ChartFrame title="Demand" height={300}
+                    note="Orders placed per month, with a three-month average. Distinct customers track orders within a few percent every month, so they are charted on the Customers page.">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={monthly} margin={CHART_MARGIN}>
+            <ComposedChart data={monthly} margin={CHART_MARGIN}>
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="label" {...axisX} />
               <YAxis {...axisY} />
-              <Tooltip contentStyle={tooltipStyle} labelFormatter={(label, payload) => payload?.[0]?.payload?.month || label} />
-              <Legend verticalAlign="top" height={28} iconType="plainline"
-                      wrapperStyle={{ fontSize: 12, color: "var(--muted)" }} />
-              <Line type="monotone" dataKey="orders" name="Orders" stroke="var(--accent)"
-                    strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="customers" name="Customers" stroke="var(--series-2)"
-                    strokeWidth={2} strokeDasharray="4 3" dot={false} />
-            </LineChart>
+              <Tooltip contentStyle={tooltipStyle} formatter={(value, name) => [number(value), name]}
+                       labelFormatter={(label, payload) => payload?.[0]?.payload?.month || label} />
+              <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: 12, color: "var(--muted)" }} />
+              <Bar isAnimationActive={false} dataKey="orders" name="Orders" fill="var(--accent)"
+                   fillOpacity={0.26} radius={[2, 2, 0, 0]} barCategoryGap="22%" />
+              <Line isAnimationActive={false} type="monotone" dataKey="ordersAvg" name="Three-month average"
+                    stroke="var(--accent)" strokeWidth={1.5} dot={false} />
+            </ComposedChart>
           </ResponsiveContainer>
         </ChartFrame>
 
-        <ChartFrame title="Category mix" note="Merchandise revenue by category, top eight in the selected period." height={280}>
-          <BarList
+        <ChartFrame title="Category mix" note="Merchandise revenue by category, top eight in the selected period." height={300}>
+          <div className="panel-fill"><BarList
             rows={[...categoryBars].reverse().map((row) => ({ label: row.name, value: row.revenue, share: row.share }))}
             valueFormat={money}
             shareFormat={percent}
-          />
+          /></div>
         </ChartFrame>
       </div>
 

@@ -6,9 +6,9 @@ export const money = (v) => {
 };
 
 export const compactMoney = (v) => {
-  if (Math.abs(v) >= 1_000_000) return `R$ ${(v / 1_000_000).toFixed(1)}M`;
-  if (Math.abs(v) >= 1_000) return `R$ ${Math.round(v / 1_000)}k`;
-  return `R$ ${Math.round(v)}`;
+  if (Math.abs(v) >= 1_000_000) return `R$${(v / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(v) >= 1_000) return `R$${Math.round(v / 1_000)}k`;
+  return `R$${Math.round(v)}`;
 };
 
 export const number = (v, digits = 0) =>
