@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
-  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, CartesianGrid, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
 import ChartFrame, { CHART_MARGIN, axisX, axisY, gridProps } from "../components/ChartFrame.jsx";
@@ -86,9 +86,20 @@ export default function Geography({ data, geography }) {
                 </linearGradient>
               </defs>
               <CartesianGrid {...gridProps} />
-              <XAxis dataKey="state" {...axisX} interval={2} />
+              <XAxis dataKey="state" {...axisX} tick={false} height={16} />
               <YAxis {...axisY} width={46} domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
               <Tooltip contentStyle={tooltipStyle} formatter={(value) => [percent(value), "Cumulative share"]} />
+              <ReferenceLine y={50} stroke="#d3c7b2" strokeDasharray="3 4"
+                             label={{ value: "half of revenue", position: "insideTopLeft", fill: "#8a8178", fontSize: 10 }} />
+              {["SP", "RJ", "MG"].map((code) => {
+                const point = cumulative.find((row) => row.state === code);
+                if (!point) return null;
+                return (
+                  <ReferenceDot key={code} x={code} y={point.cumulative} r={2.5} fill="#8a6a2f" stroke="none"
+                                label={{ value: `${code} ${point.cumulative.toFixed(1)}%`, position: "right",
+                                         fill: "#57504a", fontSize: 10, offset: 6 }} />
+                );
+              })}
               <Area isAnimationActive={false} type="monotone" dataKey="cumulative" stroke="var(--accent)"
                     strokeWidth={1.5} fill="url(#concFill)" dot={false} />
             </AreaChart>

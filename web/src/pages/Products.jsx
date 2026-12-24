@@ -7,7 +7,7 @@ import KpiCard from "../components/KpiCard.jsx";
 import BarList from "../components/BarList.jsx";
 import DataTable from "../components/DataTable.jsx";
 import PageShell from "../components/PageShell.jsx";
-import { compactMoney, money, monthLabel, number, percent } from "../lib/format.js";
+import { compactMoney, money, moneyExact, monthLabel, number, percent } from "../lib/format.js";
 import { aggregateCategories, monthIndex } from "../lib/aggregate.js";
 
 const tooltipStyle = { background: "var(--surface-2)", border: "1px solid var(--border)",
@@ -58,7 +58,8 @@ export default function Products({ data, products }) {
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ ...CHART_MARGIN, bottom: 10 }}>
               <CartesianGrid {...gridProps} vertical />
-              <XAxis type="number" dataKey="revenue" name="Revenue" {...axisX} tickFormatter={compactMoney} />
+              <XAxis type="number" dataKey="revenue" name="Revenue" {...axisX} scale="log"
+                     domain={[3000, "dataMax"]} allowDataOverflow tickFormatter={compactMoney} />
               <YAxis type="number" dataKey="review" name="Review" {...axisY} domain={[3.2, 4.6]} tickFormatter={(v) => v.toFixed(1)} />
               <ZAxis type="number" dataKey="units" range={[40, 420]} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ strokeDasharray: "3 3" }}
@@ -78,15 +79,19 @@ export default function Products({ data, products }) {
 
       <section className="section">
         <h2 className="section-title">Top products</h2>
-        <p className="section-note">The twenty products with the highest revenue across the whole extract.</p>
+        <p className="section-note">
+          The twenty products with the highest revenue across the whole extract. The public extract carries no
+          product names, so each product is identified by the first eight characters of its identifier.
+        </p>
         <DataTable
-          rows={products.topProducts.map((row) => ({ ...row, id: row.product }))}
+          rows={products.topProducts.map((row, index) => ({ ...row, id: row.product, rank: index + 1 }))}
           columns={[
-            { key: "product", label: "Product" },
+            { key: "rank", label: "#", align: "right", render: (r) => number(r.rank) },
             { key: "category", label: "Category" },
+            { key: "product", label: "Product ref", render: (r) => r.product.slice(0, 8) },
             { key: "units", label: "Units", align: "right", render: (r) => number(r.units) },
             { key: "revenue", label: "Revenue", align: "right", render: (r) => money(r.revenue) },
-            { key: "avgPrice", label: "Avg price", align: "right", render: (r) => money(r.avgPrice) },
+            { key: "avgPrice", label: "Avg price", align: "right", render: (r) => moneyExact(r.avgPrice) },
             { key: "review", label: "Review", align: "right", render: (r) => number(r.review, 2) },
           ]}
         />

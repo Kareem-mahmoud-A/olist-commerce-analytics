@@ -62,14 +62,14 @@ export default function Customers({ data, customers }) {
       </div>
 
       <div className="grid-2">
-        <ChartFrame title="Customers by segment" note="Every customer is placed in exactly one RFM segment." height="auto">
+        <ChartFrame title="Customers by segment" note={`Every customer in the extract sits in exactly one RFM segment. Shares are of the ${number(peopleTotal)} people in the extract; the ${number(view.people)} in the KPI above counts only those who bought inside the selected period.`} height="auto">
           <BarList rows={[...view.segments].sort((a, b) => b.customers - a.customers)
             .map((row) => ({ label: row.segment, value: row.customers,
                              share: peopleTotal ? (100 * row.customers) / peopleTotal : 0 }))}
             valueFormat={(v) => number(v)} shareFormat={percent} />
         </ChartFrame>
 
-        <ChartFrame title="Revenue by segment" note="Lifetime value per segment, with its share of revenue." height="auto">
+        <ChartFrame title="Revenue by segment" note="Lifetime value per segment across the whole extract, with its share of all-time revenue." height="auto">
           <BarList rows={[...view.segments].sort((a, b) => b.monetary - a.monetary)
             .map((row) => ({ label: row.segment, value: row.monetary,
                              share: revenueTotal ? (100 * row.monetary) / revenueTotal : 0 }))}
@@ -95,7 +95,7 @@ export default function Customers({ data, customers }) {
                 {Array.from({ length: 13 }, (_, i) => {
                   const cell = cells.find(([m]) => m === i);
                   const value = cell ? cell[2] : null;
-                  const opacity = value === null ? 0 : Math.min(1, 0.08 + value / 26);
+                  const opacity = value === null ? 0 : Math.min(0.96, 0.06 + 0.9 * Math.sqrt(Math.min(1, value / 3)));
                   return (
                     <span key={i} className="heatmap-cell"
                           title={value === null ? "" : `${percent(value)} retained`}
