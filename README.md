@@ -48,6 +48,14 @@ CSV (9 files, checksums verified)
 28 dbt models, 82 data tests, 18 Python tests. The API and the dashboard read with a role that can
 only see `marts`.
 
+## Two front ends
+
+- **`web/`**: the reference interface, React + Vite, static build, no server needed at runtime. It reads
+  `web/public/data/overview.json`, exported from the same marts by `analysis/export_json.py`
+  (`make export`), and filters in the browser. This is the design system the other projects will start from.
+- **`dashboard/`**: the Streamlit app. It stays in the repo as the internal quick-look tool: same marts,
+  same numbers, faster to change, but not the interface shown to visitors.
+
 ## Run it locally (no Docker required)
 
 ```bash
@@ -59,7 +67,8 @@ make ingest      # downloads the 9 CSVs (verifies SHA-256) and loads the raw sch
 make dbt         # builds and tests every model
 make test        # API and dashboard tests
 make api         # http://localhost:8000/docs
-make dash        # http://localhost:8501
+make dash        # http://localhost:8501  (Streamlit, internal)
+make web         # exports the data and builds the React app into web/dist
 ```
 
 `make all` runs up, ingest, dbt, test and docs in one go.

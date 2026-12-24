@@ -17,3 +17,7 @@ warehouse/profiles.yml
 .env
 # streamlit
 .streamlit/secrets.toml
+
+# web
+web/node_modules/
+web/dist/

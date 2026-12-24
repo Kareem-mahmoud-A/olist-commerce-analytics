@@ -6,7 +6,7 @@ DBT := dbt build --project-dir warehouse --profiles-dir warehouse
 # every recipe loads .env in its own shell, so `make all` works from scratch
 ENV = set -a; . ./.env; set +a;
 
-.PHONY: help up env ingest dbt test api dash docs figures all clean
+.PHONY: help up env ingest dbt test api dash docs figures export web all clean
 
 help:
 	@echo "make up      start a local PostgreSQL (no Docker) and write .env"
@@ -41,6 +41,12 @@ api: .env
 
 dash: .env
 	$(ENV) $(PY) -m streamlit run dashboard/Overview.py
+
+export: .env
+	$(ENV) cd analysis && $(PY) export_json.py
+
+web: export
+	cd web && npm install --no-audit --no-fund && npm run build
 
 docs: .env
 	$(ENV) cd analysis && $(PY) report_numbers.py && $(PY) data_quality.py && $(PY) figures.py

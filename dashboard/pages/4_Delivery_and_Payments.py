@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 import data
@@ -50,16 +51,31 @@ fig.update_traces(marker_line_width=0)
 fig.update_layout(xaxis_title=None, yaxis_title=None, bargap=0.28, bargroupgap=0.08)
 ui.show(fig, 340)
 
-ui.section("Late rate against satisfaction",
-           "Each bubble is a state: how often it is late, and how customers rate it when it is. Bubble size is delivered orders.")
-fig = px.scatter(delivery, x="late_rate_pct", y="review_when_late",
-                 size="delivered_orders", hover_name="customer_state",
-                 color_discrete_sequence=["#F0883E"])
-fig.update_traces(marker=dict(opacity=0.8, line=dict(width=1, color=ui.BG)))
-fig.update_layout(xaxis_title=None, yaxis_title=None)
-fig.update_xaxes(ticksuffix="%")
-fig.update_yaxes(tickformat=".1f", range=[1.5, 3.6])
-ui.show(fig, 360)
+ui.section("What lateness costs, state by state",
+           "Each row is a state, ordered by how often it is late. The two dots are the average review "
+           "score when a delivery was late and when it was on time; the line between them is the cost.")
+gap = delivery.head(12).sort_values("late_rate_pct")
+fig = go.Figure()
+for _, row in gap.iterrows():
+    fig.add_trace(go.Scatter(
+        x=[row["review_when_late"], row["review_when_on_time"]],
+        y=[row["customer_state"], row["customer_state"]],
+        mode="lines", line=dict(color="#2A3444", width=3),
+        showlegend=False, hoverinfo="skip",
+    ))
+fig.add_trace(go.Scatter(
+    x=gap["review_when_late"], y=gap["customer_state"], mode="markers", name="When late",
+    marker=dict(color="#F0883E", size=10, line=dict(color=ui.BG, width=1)),
+    hovertemplate="%{y}: %{x:.2f} when late<extra></extra>",
+))
+fig.add_trace(go.Scatter(
+    x=gap["review_when_on_time"], y=gap["customer_state"], mode="markers", name="When on time",
+    marker=dict(color=ui.ACCENT, size=10, line=dict(color=ui.BG, width=1)),
+    hovertemplate="%{y}: %{x:.2f} when on time<extra></extra>",
+))
+fig.update_layout(xaxis=dict(range=[1.4, 4.8], tickformat=".1f", showgrid=True),
+                  yaxis=dict(title=None, type="category"))
+ui.show(fig, 380)
 
 left, right = st.columns([1, 1.2], gap="medium")
 with left:
