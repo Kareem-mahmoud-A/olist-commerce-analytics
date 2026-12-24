@@ -199,6 +199,11 @@ h1 { font-family: var(--font-serif); font-size: var(--text-2xl); font-weight: 60
   color: var(--muted); letter-spacing: 0.04em; }
 
 /* ---------------------------------------------------------------- responsive */
+/* Six KPIs fit on one row only on a wide screen; below that they pair into two
+   rows of three rather than leaving one metric stranded on a row of its own. */
+@media (max-width: 1400px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 1100px) {
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid-2, .grid-2b { grid-template-columns: 1fr; gap: var(--space-5); }
