@@ -40,7 +40,7 @@ api: .env
 	$(ENV) $(PY) -m uvicorn api.main:app --reload
 
 dash: .env
-	$(ENV) $(PY) -m streamlit run dashboard/app.py
+	$(ENV) $(PY) -m streamlit run dashboard/Overview.py
 
 docs: .env
 	$(ENV) cd analysis && $(PY) report_numbers.py && $(PY) data_quality.py && $(PY) figures.py

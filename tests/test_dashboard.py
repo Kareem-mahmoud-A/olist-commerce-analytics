@@ -15,7 +15,7 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
-    "dashboard/app.py",
+    "dashboard/Overview.py",
     "dashboard/pages/1_Revenue_and_Growth.py",
     "dashboard/pages/2_Customers.py",
     "dashboard/pages/3_Products.py",
@@ -39,7 +39,7 @@ def test_page_runs_without_exception(page: str):
 
 
 def test_filters_change_the_numbers():
-    at = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=90)
+    at = AppTest.from_file(str(ROOT / "dashboard/Overview.py"), default_timeout=90)
     at.run()
     before = {m.label: m.value for m in at.metric}
 
@@ -61,7 +61,7 @@ def test_filters_change_the_numbers():
 
 def test_empty_result_is_handled():
     """A period with no revenue orders must show a message, not a traceback."""
-    at = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=90)
+    at = AppTest.from_file(str(ROOT / "dashboard/Overview.py"), default_timeout=90)
     at.run()
     # 2016-11 has no orders at all in the extract
     at.select_slider[0].set_value((__import__("datetime").date(2016, 11, 1),

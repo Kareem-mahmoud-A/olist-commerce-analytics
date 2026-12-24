@@ -53,7 +53,7 @@ request after a quiet period is slow. Say so on the page that links to it.
 ### 3. Dashboard on Streamlit Community Cloud
 
 1. Push the repo to GitHub (public).
-2. At https://share.streamlit.io, create an app from the repo with entry point `dashboard/app.py`.
+2. At https://share.streamlit.io, create an app from the repo with entry point `dashboard/Overview.py`.
 3. In the app secrets, add `DATABASE_URL = "<neon-url>"` and make sure `dashboard/data.py` reads
    `st.secrets` when the environment variable is absent.
 
