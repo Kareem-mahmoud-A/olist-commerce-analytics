@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist: where a Brazilian marketplace actually makes its money</title>
+<meta name="description" content="Two years of orders from a Brazilian marketplace, rebuilt from a tested dbt warehouse: R$ 15.68m of GMV, 97,910 orders, and a customer base where 96.96% of people buy exactly once.">
+<style>
+  :root{
+    --paper:#f4f1e9;
+    --paper-2:#fdfbf5;
+    --ink:#171c19;
+    --ink-2:#3e463f;
+    --muted:#6f7669;
+    --rule:#d9d4c6;
+    --rule-2:#e9e4d6;
+    --green:#2f4a38;
+    --green-2:#5c7d63;
+    --clay:#a4552e;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+  a{color:var(--green);text-underline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+
+  header.mast{border-bottom:1px solid var(--rule)}
+  header.mast .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 24px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand b{font:600 21px/1 var(--serif);letter-spacing:.01em}
+  .brand span{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .mast-note{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+  section{padding:46px 0;border-top:1px solid var(--rule)}
+  section.first{border-top:0}
+  h2{font:500 26px/1.25 var(--serif);margin:0 0 10px;display:flex;gap:13px;align-items:baseline}
+  h2 .num{font:12px/1 var(--mono);color:var(--muted);letter-spacing:.08em;padding-top:6px}
+  h3{font:600 15px/1.3 var(--sans);margin:0 0 8px}
+  p{margin:0 0 14px}
+  .lede{color:var(--ink-2);max-width:68ch;font-size:16.5px}
+
+  .hero{padding:44px 0 8px}
+  .hero h1{font:500 clamp(30px,4.4vw,44px)/1.15 var(--serif);margin:0 0 14px;letter-spacing:-.01em;max-width:22ch}
+  .hero .sub{color:var(--ink-2);max-width:64ch;font-size:16.5px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:26px}
+  .kpi{padding:18px;border-right:1px solid var(--rule-2)}
+  .kpi:last-child{border-right:0}
+  .kpi .k{font:11.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:9px}
+  .kpi .v{font:500 32px/1 var(--serif);font-variant-numeric:tabular-nums}
+  .kpi .n{font-size:12.5px;color:var(--muted);margin-top:6px;display:block}
+
+  .bars{display:grid;gap:11px;margin:6px 0 0}
+  .brow{display:grid;grid-template-columns:118px 1fr 128px;gap:14px;align-items:center;font-size:14px}
+  .brow .lab{color:var(--ink)}
+  .track{position:relative;height:16px;background:var(--rule-2)}
+  .track span{position:absolute;left:0;top:0;bottom:0;background:var(--green-2)}
+  .track span.clay{background:var(--clay)}
+  .brow .val{text-align:right;font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+
+  table.data{width:100%;border-collapse:collapse;font-size:14.5px}
+  table.data th{white-space:nowrap;font:600 11.5px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule)}
+  table.data td{padding:10px;border-bottom:1px solid var(--rule-2)}
+  td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+  .callout{border-left:3px solid var(--clay);background:#fbf4ee;padding:14px 18px;margin:18px 0 0;font-size:14.5px;color:#5c3620}
+  .callout b{color:var(--clay)}
+  .weak{border:1px solid var(--green);background:#f0f4ee;padding:18px 20px;margin-top:20px}
+  .weak h3{color:var(--green)}
+  .weak p{color:#2c3a2f;margin:0}
+  ul.tight{padding-left:20px;color:var(--ink-2);margin:0 0 14px}
+  ul.tight li{margin-bottom:7px}
+  footer{border-top:1px solid var(--rule);padding:26px 0 44px;color:var(--muted);font-size:13.5px}
+  footer p{margin:0 0 8px;max-width:82ch}
+  .mono{font-family:var(--mono)}
+
+  @media (max-width:880px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpi:nth-child(2){border-right:0}
+    .kpi:nth-child(1),.kpi:nth-child(2){border-bottom:1px solid var(--rule-2)}
+    .split{grid-template-columns:1fr;gap:24px}
+    section{padding:36px 0}
+    h2{font-size:22px}
+  }
+  @media (max-width:560px){
+    header.mast .wrap{padding:16px 18px;gap:6px}
+    .mast-note{display:none}
+    .hero{padding:30px 0 4px}
+    .hero h1{font-size:26px;line-height:1.2}
+    .hero .sub{font-size:15px}
+    .kpis{margin-top:20px}
+    .kpi{padding:14px}
+    .kpi .v{font-size:26px}
+    .kpi .k{font-size:10.5px;letter-spacing:.07em}
+    .kpi .n{font-size:11.5px}
+    .brow{grid-template-columns:74px 1fr 96px;gap:10px;font-size:13px}
+    table.data th:nth-child(4),table.data td:nth-child(4){display:none}
+    table.data{font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="brand"><b>Olist</b><span>Brazilian marketplace · 2017 to 2018</span></div>
+    <div class="mast-note">Complete months only · no live data</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero first">
+    <div class="wrap">
+      <h1>R$ 15.7 million of orders, and a customer base that mostly buys once</h1>
+      <p class="sub" id="sub"></p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="num">01</span> Where the money is</h2>
+      <p class="lede">Revenue is not spread across Brazil; it pools in the southeast. Ten states carry the marketplace, and São Paulo alone carries more than a third of it. The interesting part is what happens to service quality as you move away from that centre.</p>
+      <div class="bars" id="state-bars"></div>
+      <div class="callout" id="state-callout"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="num">02</span> What people actually buy</h2>
+      <p class="lede">The top categories by revenue, with the review score and late rate that came with them. Health and beauty leads, and the categories that sell most are not the ones customers rate best.</p>
+      <div class="scroll">
+        <table class="data" id="cat-table">
+          <thead><tr><th>Category</th><th class="n">Revenue</th><th class="n">Orders</th><th class="n">Review</th><th class="n">Late</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="num">03</span> Delivery is where it leaks</h2>
+      <p class="lede">Late delivery is the one operational number that shows up in what customers say. Below are the states with the worst late rates, and what the review score looks like for late orders against on-time ones in the same states.</p>
+      <div class="scroll">
+        <table class="data" id="late-table">
+          <thead><tr><th>State</th><th class="n">Late rate</th><th class="n">Avg days</th><th class="n">Promised</th><th class="n">Review, late</th><th class="n">Review, on time</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="split" style="margin-top:28px">
+        <div>
+          <h3>How people pay</h3>
+          <div class="bars" id="pay-bars"></div>
+        </div>
+        <div>
+          <h3>What that means</h3>
+          <p style="color:var(--ink-2);font-size:14.5px" id="pay-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="num">04</span> The customer base, honestly</h2>
+      <p class="lede" id="cust-lede"></p>
+      <div class="scroll">
+        <table class="data" id="seg-table">
+          <thead><tr><th>RFM segment</th><th class="n">Customers</th><th class="n">Revenue</th><th class="n">Avg recency</th><th class="n">Avg frequency</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="weak" id="weak"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2><span class="num">05</span> Method and limits</h2>
+      <div class="split">
+        <div>
+          <h3>How the numbers are made</h3>
+          <ul class="tight">
+            <li>Raw CSVs are loaded into PostgreSQL, modelled with dbt through staging, intermediate and mart layers, and tested at each one: uniqueness, referential integrity, non-negative amounts, payment reconciliation, metric ranges.</li>
+            <li>Every figure on this page is exported once from a mart by <span class="mono">analysis/export_json.py</span> and pinned in the build script, so a change in the warehouse that moves a number breaks the build.</li>
+            <li>Only complete months are reported: January 2017 to August 2018. The 2016 launch months and the 2018 tail are excluded rather than smoothed.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What this cannot say</h3>
+          <ul class="tight">
+            <li>There is no monthly revenue chart here. The exported arrays are compact and their column order is not documented in the repo, and a chart built on a guessed column would be a made-up series. The numbers below are all read from named fields.</li>
+            <li>With 96.96% of customers buying exactly once, this dataset cannot support a retention or churn model. It can describe the base; it cannot predict it.</li>
+            <li>The data is a snapshot ending October 2018 and is non-commercial (CC BY-NC-SA 4.0). Nothing here updates.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p id="attrib"></p>
+    <p>This page is a static file built from the exported marts. No request leaves your browser and nothing is queried live.</p>
+  </div>
+</footer>
+
+<script>
+const D = __DATA__;
+const $ = (id) => document.getElementById(id);
+const money = (v) => "R$ " + Math.round(v).toLocaleString("en-US");
+const shortMoney = (v) => v >= 1e6 ? "R$ " + (v / 1e6).toFixed(2) + "m" : "R$ " + Math.round(v / 1000) + "k";
+const pct = (v, d = 2) => v.toFixed(d) + "%";
+
+$("sub").textContent = "Two years of orders from Olist, a Brazilian marketplace, rebuilt from a tested dbt warehouse. " +
+  D.headline.orders.toLocaleString() + " orders in the complete months, " + D.window.replace(" (complete months)", "") + ", " +
+  D.headline.customers.toLocaleString() + " distinct customers, and a repeat rate of " + pct(D.headline.repeat) +
+  ". The interesting question is not how big it got, it is where the money and the problems sit.";
+
+$("kpis").innerHTML = [
+  { k: "GMV", v: shortMoney(D.headline.gmv), n: "merchandise plus freight" },
+  { k: "Orders", v: D.headline.orders.toLocaleString(), n: "complete months only" },
+  { k: "Average order", v: "R$ " + D.headline.aov.toFixed(2), n: "freight is " + D.headline.freight_pct.toFixed(1) + "% of merchandise" },
+  { k: "Late deliveries", v: pct(D.headline.late), n: "review score " + D.headline.review.toFixed(2) + " overall" },
+].map((x) => '<div class="kpi"><span class="k">' + x.k + '</span><span class="v">' + x.v + '</span><span class="n">' + x.n + "</span></div>").join("");
+
+/* states */
+const maxShare = Math.max(...D.states.map((s) => s.share));
+$("state-bars").innerHTML = D.states.map((s) =>
+  '<div class="brow"><span class="lab">' + s.s + '</span><span class="track"><span style="width:' +
+  (s.share / maxShare * 100).toFixed(1) + '%"></span></span><span class="val">' + s.share.toFixed(1) + "% · " +
+  shortMoney(s.revenue) + "</span></div>"
+).join("");
+
+const sp = D.states.find((s) => s.s === "SP");
+const rj = D.states.find((s) => s.s === "RJ");
+$("state-callout").innerHTML = "<b>São Paulo and Rio de Janeiro, side by side.</b> SP carries " + sp.share.toFixed(1) +
+  "% of revenue at a " + sp.late.toFixed(2) + "% late rate; RJ carries " + rj.share.toFixed(1) +
+  "% at " + rj.late.toFixed(2) + "%. Moving a state's revenue share up does not move its service quality with it, which is the first thing this dataset refuses to let you assume.";
+
+/* categories */
+$("cat-table").querySelector("tbody").innerHTML = D.categories.map((c) =>
+  "<tr><td>" + c.c + '</td><td class="n">' + shortMoney(c.revenue) + '</td><td class="n">' + c.orders.toLocaleString() +
+  '</td><td class="n">' + c.review.toFixed(2) + '</td><td class="n">' + c.late.toFixed(2) + "%</td></tr>"
+).join("");
+
+/* delivery */
+$("late-table").querySelector("tbody").innerHTML = D.delivery.map((d) =>
+  "<tr><td>" + d.s + '</td><td class="n">' + d.late.toFixed(2) + '%</td><td class="n">' + d.avgDays.toFixed(1) +
+  '</td><td class="n">' + d.promised.toFixed(1) + '</td><td class="n">' + (d.reviewLate != null ? d.reviewLate.toFixed(2) : "n/a") +
+  '</td><td class="n">' + (d.reviewOnTime != null ? d.reviewOnTime.toFixed(2) : "n/a") + "</td></tr>"
+).join("");
+
+const maxPay = Math.max(...D.payments.map((p) => p.orders));
+$("pay-bars").innerHTML = D.payments.map((p) =>
+  '<div class="brow"><span class="lab">' + p.type + '</span><span class="track"><span class="clay" style="width:' +
+  (p.orders / maxPay * 100).toFixed(1) + '%"></span></span><span class="val">' + p.orders.toLocaleString() + "</span></div>"
+).join("");
+const card = D.payments.find((p) => p.type === "credit card") || D.payments[0];
+$("pay-note").textContent = "Credit card carries " + card.orders.toLocaleString() + " orders at an average of " +
+  card.instalments.toFixed(2) + " instalments. Instalment plans are how a marketplace like this converts a high price into a small monthly number, and they also mean the revenue in this dataset is booked at order time, not at settlement.";
+
+/* customers */
+$("cust-lede").textContent = "Of " + D.headline.customers.toLocaleString() + " customers, " +
+  pct(D.headline.repeat) + " ever ordered again, and month-1 retention is " + pct(D.headline.retention) +
+  ". The RFM segmentation below still separates the base usefully, but read it as description, not as a lifecycle.";
+
+$("seg-table").querySelector("tbody").innerHTML = D.segments.map((s) =>
+  "<tr><td>" + s.name + '</td><td class="n">' + s.customers.toLocaleString() + '</td><td class="n">' + shortMoney(s.monetary) +
+  '</td><td class="n">' + s.recency.toFixed(0) + "d</td><td class=\"n\">" + s.frequency.toFixed(2) + "</td></tr>"
+).join("");
+
+$("weak").innerHTML = "<h3>The honest weakness</h3><p>A repeat rate of " + pct(D.headline.repeat) +
+  " and month-1 retention of " + pct(D.headline.retention) + " mean this is a single-purchase marketplace. That makes the usual retention, cohort and churn analyses mostly decoration: there is almost no second purchase to model. " +
+  "The page shows the RFM split because it is real, but the honest reading is that this data can describe one transaction well and a customer relationship barely at all.</p>";
+
+$("attrib").textContent = "Source: " + D.source + ". Licence: " + D.licence +
+  ", so this is a non-commercial portfolio piece and the derived tables carry the same licence.";
+</script>
+</body>
+</html>
