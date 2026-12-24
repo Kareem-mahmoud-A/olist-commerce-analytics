@@ -1,12 +1,13 @@
+import { ChartFrame, CHART_MARGIN, axisX, axisY, gridProps, KpiCard, BarList, PageShell } from "@kareem/portfolio-ui";
 import React, { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis } from "recharts";
 
-import ChartFrame, { CHART_MARGIN, axisX, axisY, gridProps } from "../components/ChartFrame.jsx";
+
 import FilterBar from "../components/FilterBar.jsx";
-import KpiCard from "../components/KpiCard.jsx";
-import BarList from "../components/BarList.jsx";
-import PageShell from "../components/PageShell.jsx";
+
+
+
 import { money, monthLabel, number, percent, shortMonth } from "../lib/format.js";
 import { aggregateStateMonths, monthIndex } from "../lib/aggregate.js";
 

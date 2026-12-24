@@ -1,10 +1,11 @@
+import { ChartFrame, KpiCard, BarList, PageShell } from "@kareem/portfolio-ui";
 import React, { useMemo, useState } from "react";
 
-import ChartFrame from "../components/ChartFrame.jsx";
+
 import FilterBar from "../components/FilterBar.jsx";
-import KpiCard from "../components/KpiCard.jsx";
-import BarList from "../components/BarList.jsx";
-import PageShell from "../components/PageShell.jsx";
+
+
+
 import { money, monthLabel, number, percent } from "../lib/format.js";
 import { countCustomers, monthIndex } from "../lib/aggregate.js";
 

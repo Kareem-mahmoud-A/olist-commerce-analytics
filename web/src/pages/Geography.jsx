@@ -1,14 +1,15 @@
+import { ChartFrame, CHART_MARGIN, axisX, axisY, gridProps, KpiCard, BarList, DataTable, PageShell } from "@kareem/portfolio-ui";
 import React, { useMemo, useState } from "react";
 import {
   Area, AreaChart, CartesianGrid, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
-import ChartFrame, { CHART_MARGIN, axisX, axisY, gridProps } from "../components/ChartFrame.jsx";
+
 import FilterBar from "../components/FilterBar.jsx";
-import KpiCard from "../components/KpiCard.jsx";
-import BarList from "../components/BarList.jsx";
-import DataTable from "../components/DataTable.jsx";
-import PageShell from "../components/PageShell.jsx";
+
+
+
+
 import { compactMoney, money, monthLabel, number, percent } from "../lib/format.js";
 import { aggregateStateMonths, monthIndex } from "../lib/aggregate.js";
 
