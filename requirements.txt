@@ -13,5 +13,5 @@ plotly==7.2.0
 matplotlib==3.10.9
 seaborn==0.13.2
 pytest==9.2.0
-python-dotenv==1.0.1
+python-dotenv==1.2.4
 pgserver==0.1.4
