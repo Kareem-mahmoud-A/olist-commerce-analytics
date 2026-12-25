@@ -37,6 +37,9 @@ jobs:
           python-version: "3.10"
           cache: pip
 
+      - name: Write the dbt profile
+        run: cp warehouse/profiles.yml.example warehouse/profiles.yml
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
