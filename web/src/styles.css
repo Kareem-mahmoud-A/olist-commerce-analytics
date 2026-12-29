@@ -11,3 +11,11 @@
 .heatmap-head { color: var(--muted); text-align: center; font-size: 10px; padding-bottom: 4px;
   letter-spacing: 0.08em; }
 
+/* Six KPIs on Olist Overview sit cleanly in one row on desktop, 3x2 on tablet, 2x3 on mobile */
+@media (min-width: 1180px) {
+  .main .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 1179px) and (min-width: 561px) {
+  .main .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
